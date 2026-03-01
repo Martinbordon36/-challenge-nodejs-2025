@@ -38,10 +38,10 @@ npm run test:cov
 curl -X POST http://localhost:3000/orders \
   -H "Content-Type: application/json" \
   -d '{
-    "clientName": "Ana López",
+    "clientName": "Martin Bordon",
     "items": [
-      { "description": "Ceviche", "quantity": 2, "unitPrice": 50 },
-      { "description": "Chicha morada", "quantity": 1, "unitPrice": 10 }
+      { "description": "Lomito", "quantity": 2, "unitPrice": 50 },
+      { "description": "Pizza ", "quantity": 1, "unitPrice": 10 }
     ]
   }'
 ```

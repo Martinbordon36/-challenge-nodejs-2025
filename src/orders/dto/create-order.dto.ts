@@ -14,7 +14,7 @@ import {
 } from 'class-validator';
 
 export class CreateOrderItemDto {
-  @ApiProperty({ example: 'Ceviche', description: 'Descripción del ítem' })
+  @ApiProperty({ example: 'Lomito', description: 'Descripción del ítem' })
   @IsString()
   @IsNotEmpty()
   @MinLength(1)

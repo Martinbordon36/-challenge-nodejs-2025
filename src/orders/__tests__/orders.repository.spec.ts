@@ -38,10 +38,10 @@ const mockOrderItemModel = {
 };
 
 const dto: CreateOrderDto = {
-    clientName: 'Ana López',
+    clientName: 'Martin Bordon',
     items: [
-        { description: 'Ceviche', quantity: 2, unitPrice: 50 },
-        { description: 'Chicha morada', quantity: 1, unitPrice: 10 },
+        { description: 'Lomito', quantity: 2, unitPrice: 50 },
+        { description: 'Pizza', quantity: 1, unitPrice: 10 },
     ],
 };
 
@@ -147,8 +147,8 @@ describe('OrdersRepository', () => {
             );
             expect(mockOrderItemModel.bulkCreate).toHaveBeenCalledWith(
                 expect.arrayContaining([
-                    expect.objectContaining({ description: 'Ceviche', subtotal: 100 }),
-                    expect.objectContaining({ description: 'Chicha morada', subtotal: 10 }),
+                    expect.objectContaining({ description: 'Lomito', subtotal: 100 }),
+                    expect.objectContaining({ description: 'Pizza', subtotal: 10 }),
                 ]),
                 { transaction: mockTransaction },
             );
@@ -179,8 +179,8 @@ describe('OrdersRepository', () => {
 
             expect(mockOrderItemModel.bulkCreate).toHaveBeenCalledWith(
                 expect.arrayContaining([
-                    expect.objectContaining({ description: 'Ceviche', quantity: 2, unitPrice: 50, subtotal: 100 }),
-                    expect.objectContaining({ description: 'Chicha morada', quantity: 1, unitPrice: 10, subtotal: 10 }),
+                    expect.objectContaining({ description: 'Lomito', quantity: 2, unitPrice: 50, subtotal: 100 }),
+                    expect.objectContaining({ description: 'Pizza', quantity: 1, unitPrice: 10, subtotal: 10 }),
                 ]),
                 expect.any(Object),
             );
@@ -192,7 +192,7 @@ describe('OrdersRepository', () => {
             // findByPk should NOT be called — items come from memory
             expect(mockOrderModel.findByPk).not.toHaveBeenCalled();
             expect(result.items).toHaveLength(2);
-            expect(result.items[0].description).toBe('Ceviche');
+            expect(result.items[0].description).toBe('Lomito');
             expect(result.items[0].subtotal).toBe(100);
         });
 

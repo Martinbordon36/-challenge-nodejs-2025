@@ -27,7 +27,7 @@ export class OrdersRepository {
     });
   }
 
-  async create(dto: CreateOrderDto, transaction: Transaction): Promise<Order> {
+  async create(dto: CreateOrderDto, transaction?: Transaction): Promise<Order> {
     const totalAmount = dto.items.reduce(
       (sum, item) => sum + item.quantity * item.unitPrice,
       0,
@@ -55,18 +55,15 @@ export class OrdersRepository {
       { transaction },
     );
 
-    // Step 3: return a plain object built from what we already have
-    // (no extra DB call needed — avoids querying inside/after a closed transaction)
-    order.items = dto.items.map((item, index) => {
-      const built = this.orderItemModel.build({
-        orderId: order.id,
-        description: item.description,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        subtotal: item.quantity * item.unitPrice,
-      });
-      return built;
-    }) as any;
+    // Step 3: attach items from memory — no extra DB call needed,
+    // avoids querying inside/after a closed transaction
+    order.items = dto.items.map((item) => ({
+      orderId: order.id,
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      subtotal: item.quantity * item.unitPrice,
+    })) as any;
 
     return order;
   }

@@ -1,9 +1,8 @@
 import { Module, Global } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { CacheService } from './cache.service';
 import Redis from 'ioredis';
-
-export const REDIS_CLIENT = 'REDIS_CLIENT';
+import { CacheService } from './cache.service';
+import { REDIS_CLIENT } from './redis.constants';
 
 @Global()
 @Module({
@@ -25,4 +24,4 @@ export const REDIS_CLIENT = 'REDIS_CLIENT';
   ],
   exports: [REDIS_CLIENT, CacheService],
 })
-export class CacheModule {}
+export class CacheModule { }

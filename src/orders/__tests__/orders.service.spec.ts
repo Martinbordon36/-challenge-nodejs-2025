@@ -28,22 +28,22 @@ const mockCacheService = {
 
 const mockOrder = {
   id: 'uuid-1234',
-  clientName: 'Ana López',
+  clientName: 'Martin Bordon',
   status: OrderStatus.INITIATED,
   totalAmount: 110,
   items: [
-    { id: 'item-1', description: 'Ceviche', quantity: 2, unitPrice: 50, subtotal: 100 },
-    { id: 'item-2', description: 'Chicha morada', quantity: 1, unitPrice: 10, subtotal: 10 },
+    { id: 'item-1', description: 'Lomito', quantity: 2, unitPrice: 50, subtotal: 100 },
+    { id: 'item-2', description: 'Pizza', quantity: 1, unitPrice: 10, subtotal: 10 },
   ],
   createdAt: new Date('2025-01-01'),
   updatedAt: new Date('2025-01-01'),
 };
 
 const createOrderDto: CreateOrderDto = {
-  clientName: 'Ana López',
+  clientName: 'Martin Bordon',
   items: [
-    { description: 'Ceviche', quantity: 2, unitPrice: 50 },
-    { description: 'Chicha morada', quantity: 1, unitPrice: 10 },
+    { description: 'Lomito', quantity: 2, unitPrice: 50 },
+    { description: 'Pizza', quantity: 1, unitPrice: 10 },
   ],
 };
 

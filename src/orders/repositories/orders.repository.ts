@@ -11,7 +11,7 @@ export class OrdersRepository {
   constructor(
     @InjectModel(Order) private readonly orderModel: typeof Order,
     @InjectModel(OrderItem) private readonly orderItemModel: typeof OrderItem,
-  ) {}
+  ) { }
 
   async findAllActive(): Promise<Order[]> {
     return this.orderModel.findAll({
@@ -22,27 +22,50 @@ export class OrdersRepository {
   }
 
   async findById(id: string): Promise<Order | null> {
-    return this.orderModel.findByPk(id, { include: [{ model: OrderItem }] });
+    return this.orderModel.findByPk(id, {
+      include: [{ model: OrderItem }],
+    });
   }
 
   async create(dto: CreateOrderDto, transaction?: Transaction): Promise<Order> {
-    const totalAmount = dto.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+    const totalAmount = dto.items.reduce(
+      (sum, item) => sum + item.quantity * item.unitPrice,
+      0,
+    );
 
+    // Step 1: create the order row inside the transaction
     const order = await this.orderModel.create(
-      { clientName: dto.clientName, status: OrderStatus.INITIATED, totalAmount },
+      {
+        clientName: dto.clientName,
+        status: OrderStatus.INITIATED,
+        totalAmount,
+      },
       { transaction },
     );
 
-    const itemsToCreate = dto.items.map((item) => ({
+    // Step 2: bulk-create items inside the same transaction
+    await this.orderItemModel.bulkCreate(
+      dto.items.map((item) => ({
+        orderId: order.id,
+        description: item.description,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        subtotal: item.quantity * item.unitPrice,
+      })),
+      { transaction },
+    );
+
+    // Step 3: attach items from memory — no extra DB call needed,
+    // avoids querying inside/after a closed transaction
+    order.items = dto.items.map((item) => ({
       orderId: order.id,
       description: item.description,
       quantity: item.quantity,
       unitPrice: item.unitPrice,
       subtotal: item.quantity * item.unitPrice,
-    }));
+    })) as any;
 
-    await this.orderItemModel.bulkCreate(itemsToCreate, { transaction });
-    return this.findById(order.id);
+    return order;
   }
 
   async updateStatus(id: string, status: OrderStatus, transaction?: Transaction): Promise<void> {

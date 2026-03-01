@@ -4,6 +4,7 @@ import {
   ConflictException,
   Logger,
 } from '@nestjs/common';
+import { Transaction } from 'sequelize';
 import { CacheService } from '../cache/cache.service';
 import { OrdersRepository } from './repositories/orders.repository';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -23,7 +24,7 @@ export class OrdersService {
   constructor(
     private readonly ordersRepository: OrdersRepository,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   async findAll(): Promise<OrderResponseDto[]> {
     const cached = await this.cacheService.get<OrderResponseDto[]>(CACHE_KEYS.ALL_ORDERS);
@@ -53,14 +54,19 @@ export class OrdersService {
   async create(dto: CreateOrderDto): Promise<OrderResponseDto> {
     const sequelize = this.ordersRepository.getSequelize();
     const transaction = await sequelize.transaction();
+    let committed = false;
+
     try {
       const order = await this.ordersRepository.create(dto, transaction);
       await transaction.commit();
+      committed = true;
+
+      // Cache invalidation after successful commit
       await this.cacheService.del(CACHE_KEYS.ALL_ORDERS);
       this.logger.log(`Order created: ${order.id} for client "${dto.clientName}"`);
       return this.toResponseDto(order);
     } catch (error) {
-      await transaction.rollback();
+      await this.safeRollback(transaction, committed);
       throw error;
     }
   }
@@ -77,11 +83,14 @@ export class OrdersService {
 
     const sequelize = this.ordersRepository.getSequelize();
     const transaction = await sequelize.transaction();
+    let committed = false;
 
     try {
       if (nextStatus === OrderStatus.DELIVERED) {
         await this.ordersRepository.delete(id, transaction);
         await transaction.commit();
+        committed = true;
+
         await this.cacheService.del(CACHE_KEYS.ORDER_BY_ID(id));
         await this.cacheService.del(CACHE_KEYS.ALL_ORDERS);
         this.logger.log(`Order ${id} delivered and removed from DB`);
@@ -90,13 +99,16 @@ export class OrdersService {
 
       await this.ordersRepository.updateStatus(id, nextStatus, transaction);
       await transaction.commit();
+      committed = true;
+
       await this.cacheService.del(CACHE_KEYS.ORDER_BY_ID(id));
       await this.cacheService.del(CACHE_KEYS.ALL_ORDERS);
       this.logger.log(`Order ${id} advanced to "${nextStatus}"`);
+
       const updated = await this.ordersRepository.findById(id);
       return this.toResponseDto(updated);
     } catch (error) {
-      await transaction.rollback();
+      await this.safeRollback(transaction, committed);
       throw error;
     }
   }
@@ -104,21 +116,46 @@ export class OrdersService {
   async deleteOldOrders(maxAgeHours: number): Promise<number> {
     const old = await this.ordersRepository.findOlderThan(maxAgeHours);
     if (!old.length) return 0;
+
     const sequelize = this.ordersRepository.getSequelize();
+    let deleted = 0;
+
     for (const order of old) {
       const t = await sequelize.transaction();
+      let committed = false;
       try {
         await this.ordersRepository.delete(order.id, t);
         await t.commit();
+        committed = true;
         await this.cacheService.del(CACHE_KEYS.ORDER_BY_ID(order.id));
+        deleted++;
       } catch (e) {
-        await t.rollback();
+        await this.safeRollback(t, committed);
         this.logger.error(`Failed to delete old order ${order.id}: ${e.message}`);
       }
     }
-    await this.cacheService.del(CACHE_KEYS.ALL_ORDERS);
-    this.logger.log(`Cleanup job: deleted ${old.length} old order(s)`);
-    return old.length;
+
+    if (deleted > 0) {
+      await this.cacheService.del(CACHE_KEYS.ALL_ORDERS);
+    }
+
+    this.logger.log(`Cleanup job: deleted ${deleted} order(s).`);
+    return deleted;
+  }
+
+  // ─── Private helpers ──────────────────────────────────────────────────────
+
+  /**
+   * Safely rolls back only if the transaction has NOT been committed.
+   * Uses a boolean flag instead of transaction.finished (not in Sequelize public types).
+   */
+  private async safeRollback(transaction: Transaction, committed: boolean): Promise<void> {
+    if (committed) return;
+    try {
+      await transaction.rollback();
+    } catch (rollbackError) {
+      this.logger.warn(`Rollback skipped (tx already closed): ${rollbackError.message}`);
+    }
   }
 
   private async findOrderOrFail(id: string): Promise<Order> {

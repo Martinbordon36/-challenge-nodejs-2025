@@ -6,12 +6,12 @@ import { OrderResponseDto } from '../dto/order-response.dto';
 
 const mockOrderResponse: OrderResponseDto = {
   id: 'uuid-1234',
-  clientName: 'Ana López',
+  clientName: 'Martin Bordon',
   status: OrderStatus.INITIATED,
   totalAmount: 110,
   items: [
-    { id: 'item-1', description: 'Ceviche', quantity: 2, unitPrice: 50, subtotal: 100 },
-    { id: 'item-2', description: 'Chicha morada', quantity: 1, unitPrice: 10, subtotal: 10 },
+    { id: 'item-1', description: 'Lomito', quantity: 2, unitPrice: 50, subtotal: 100 },
+    { id: 'item-2', description: 'Pizza', quantity: 1, unitPrice: 10, subtotal: 10 },
   ],
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -58,8 +58,8 @@ describe('OrdersController', () => {
     it('should create a new order with status initiated', async () => {
       mockOrdersService.create.mockResolvedValue(mockOrderResponse);
       const dto = {
-        clientName: 'Ana López',
-        items: [{ description: 'Ceviche', quantity: 2, unitPrice: 50 }],
+        clientName: 'Martin Bordon',
+        items: [{ description: 'Lomito', quantity: 2, unitPrice: 50 }],
       };
       const result = await controller.create(dto);
       expect(mockOrdersService.create).toHaveBeenCalledWith(dto);

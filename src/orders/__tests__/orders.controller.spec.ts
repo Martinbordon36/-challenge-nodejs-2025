@@ -6,7 +6,7 @@ import { OrderResponseDto } from '../dto/order-response.dto';
 
 const mockOrderResponse: OrderResponseDto = {
   id: 'uuid-1234',
-  clientName: 'Martin Bordon',
+  clientName: 'Ana López',
   status: OrderStatus.INITIATED,
   totalAmount: 110,
   items: [
@@ -58,7 +58,7 @@ describe('OrdersController', () => {
     it('should create a new order with status initiated', async () => {
       mockOrdersService.create.mockResolvedValue(mockOrderResponse);
       const dto = {
-        clientName: 'Martin Bordon',
+        clientName: 'Ana López',
         items: [{ description: 'Lomito', quantity: 2, unitPrice: 50 }],
       };
       const result = await controller.create(dto);

@@ -28,7 +28,7 @@ const mockCacheService = {
 
 const mockOrder = {
   id: 'uuid-1234',
-  clientName: 'Martin Bordon',
+  clientName: 'Ana López',
   status: OrderStatus.INITIATED,
   totalAmount: 110,
   items: [
@@ -40,7 +40,7 @@ const mockOrder = {
 };
 
 const createOrderDto: CreateOrderDto = {
-  clientName: 'Martin Bordon',
+  clientName: 'Ana López',
   items: [
     { description: 'Lomito', quantity: 2, unitPrice: 50 },
     { description: 'Pizza', quantity: 1, unitPrice: 10 },

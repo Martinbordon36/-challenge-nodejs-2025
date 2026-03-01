@@ -38,7 +38,7 @@ const mockOrderItemModel = {
 };
 
 const dto: CreateOrderDto = {
-    clientName: 'Martin Bordon',
+    clientName: 'Ana López',
     items: [
         { description: 'Lomito', quantity: 2, unitPrice: 50 },
         { description: 'Pizza', quantity: 1, unitPrice: 10 },
